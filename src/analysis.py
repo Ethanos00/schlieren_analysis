@@ -137,7 +137,7 @@ def index_to_temperature(n_field, pressure_pa, K_m3_per_kg, R_air_j_per_kgK):
     out = np.full(n_field.shape, np.nan, dtype=np.float64)
     np.divide(K_m3_per_kg * pressure_pa, denom, out=out,
               where=np.isfinite(denom) & (denom > 0))
-    return out - 273.15
+    return (out - 273.15)
 
 
 def plot_maps(label, reference, heated, delta_I, spot_m, gradient, delta_n, temperature, out_dir):

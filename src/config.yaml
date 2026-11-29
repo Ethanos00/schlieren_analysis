@@ -22,7 +22,7 @@ images:
   # Heated images
   heated:
     - label: lighter
-      file: "../images/d4/heated/DSC05263.JPG"
+      file: "../images/d4/heated/DSC05268.JPG"
       heater_reference_C: 56
 
 
@@ -49,8 +49,8 @@ calibration:
 
   # Calibration photographs (heater OFF)
   frames:
-    - blade_mm: 125.54
-      file: "../images/d4/calibrate/DSC05253.JPG"
+    # - blade_mm: 125.54
+    #   file: "../images/d4/calibrate/DSC05253.JPG"
 
     - blade_mm: 127.01
       file: "../images/d4/calibrate/DSC05255.JPG"
@@ -82,14 +82,14 @@ calibration:
 geometry:
 
   # Effective focal length (m)
-  f_eff_m: 0.46
+  f_eff_m: 1.0
 
   # Effective depth of heated air along optical path (m)
   optical_depth_m: 0.033
 
   # Object-plane physical scale per original pixel (m/px)
   # meters_per_pixel: 0.0002
-  meters_per_pixel: 0.00008
+  meters_per_pixel: 0.000074
 
   # Optical deflection orientation
   angle_sign: -1
@@ -98,7 +98,6 @@ geometry:
 # --- Physical constants ---
 
 physics:
-
   pressure_pa: 101325
   ambient_temp_C: 22
   K_m3_per_kg: 0.000225
@@ -126,4 +125,4 @@ analysis:
 
   min_reference_intensity: 0.002
 
-  ambient_row: 450
+  ambient_row: 100
