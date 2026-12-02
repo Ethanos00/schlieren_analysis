@@ -14,10 +14,34 @@ images:
   heated:
     - label: hotplate_5319
       file: ../images/day_6/ARW/heated/DSC05319.ARW
-      heater_reference_C: 56
+      heater_reference_C: 78
     - label: hotplate_5320
       file: ../images/day_6/ARW/heated/DSC05320.ARW
-      heater_reference_C: 56
+      heater_reference_C: 78
+    - label: hotplate_5321
+      file: ../images/day_6/ARW/heated/DSC05321.ARW
+      heater_reference_C: 78
+    - label: hotplate_5322
+      file: ../images/day_6/ARW/heated/DSC05322.ARW
+      heater_reference_C: 78
+    - label: hotplate_5323
+      file: ../images/day_6/ARW/heated/DSC05323.ARW
+      heater_reference_C: 78
+    - label: hotplate_5324
+      file: ../images/day_6/ARW/heated/DSC05324.ARW
+      heater_reference_C: 78
+    - label: hotplate_5325
+      file: ../images/day_6/ARW/heated/DSC05325.ARW
+      heater_reference_C: 78
+    - label: hotplate_5326
+      file: ../images/day_6/ARW/heated/DSC05326.ARW
+      heater_reference_C: 78
+    - label: coldplate_5327
+      file: ../images/day_6/ARW/cold/DSC05327.ARW
+      heater_reference_C: 14
+    - label: coldplate_5328
+      file: ../images/day_6/ARW/cold/DSC05328.ARW
+      heater_reference_C: 14
 
 calibration:
   # Region of interest tightly framing the Day 6 circular schlieren mirror (4024x6024 ARW pixels)
@@ -112,4 +136,4 @@ physics:
   ambient_temp_C: 22
   K_m3_per_kg: 0.000225
   R_air_j_per_kgK: 287.05
-  plausible_temp_C: [-20, 600]
+  plausible_temp_C: [-100, 600]

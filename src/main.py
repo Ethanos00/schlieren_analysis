@@ -41,9 +41,9 @@ def _plot_grid(results, panels, n_ambient, phys, valid_pixels, out_path, suptitl
                 im = ax.imshow(data, cmap=cmap, vmin=-lim, vmax=lim)
             elif idx == 5:
                 if finite.size:
-                    lo, hi = np.nanpercentile(finite, [1, 98])
+                    lo, hi = np.nanpercentile(finite, [2, 98])
                     lo = min(lo, float(phys["ambient_temp_C"]) - 5.0)
-                    hi = max(hi, float(phys["ambient_temp_C"]) + 20.0)
+                    hi = max(hi, float(phys["ambient_temp_C"]) + 5.0)
                 else:
                     lo, hi = 0.0, 100.0
                 im = ax.imshow(data, cmap=cmap, vmin=lo, vmax=hi)
@@ -74,6 +74,8 @@ def main() -> None:
     default_cfg = Path(__file__).resolve().parent / "config.yaml"
     parser.add_argument("config", nargs="?", default=str(default_cfg), help="Path to config.yaml")
     parser.add_argument("--no-show", action="store_true", help="Save figures without opening GUI windows")
+    parser.add_argument("--out-dir", default=None, help="Optional output directory override (default: output/analysis)")
+    parser.add_argument("--labels", nargs="+", default=None, help="Optional list of condition labels to run")
     args = parser.parse_args()
 
     config_path = Path(args.config).resolve()
@@ -93,7 +95,7 @@ def main() -> None:
     project_dir = Path(__file__).resolve().parent.parent
     output_root = project_dir / config.get("output_dir", "output")
     cal_path = output_root / "calibration" / "calibration.npz"
-    out_dir = output_root / "analysis"
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else (output_root / "analysis")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 3. Load calibration data saved by calibration.py
@@ -165,8 +167,11 @@ def main() -> None:
     )
 
     conditions = config["images"]["heated"]
+    if args.labels:
+        allowed = set(args.labels)
+        conditions = [c for c in conditions if c["label"] in allowed]
     if not conditions:
-        raise ValueError("Provide at least one heated image in config.yaml.")
+        raise ValueError("No matching heated/cold conditions found in config.yaml.")
 
     results = []
     summary = []
@@ -264,6 +269,8 @@ def main() -> None:
             # Compute temperature stats in the active integrated region (above ambient_anchor_row)
             T_active = T_celsius[:ambient_anchor_row, :]
             finite_T = T_active[np.isfinite(T_active)]
+            p01_T = f"{np.nanpercentile(finite_T, 1):.2f}" if finite_T.size else ""
+            p05_T = f"{np.nanpercentile(finite_T, 5):.2f}" if finite_T.size else ""
             median_T = f"{np.nanmedian(finite_T):.2f}" if finite_T.size else ""
             p90_T = f"{np.nanpercentile(finite_T, 90):.2f}" if finite_T.size else ""
             p95_T = f"{np.nanpercentile(finite_T, 95):.2f}" if finite_T.size else ""
@@ -273,13 +280,16 @@ def main() -> None:
             print(
                 f"[{label}] valid_grad={100*valid_grad_frac:.1f}% of ROI "
                 f"({100*valid_in_mirror:.1f}% of air mask) | "
-                f"Active-zone T median={median_T} C, p90={p90_T} C, p95={p95_T} C, p99={p99_T} C"
+                f"Active-zone T p01={p01_T} C, p05={p05_T} C, med={median_T} C, "
+                f"p90={p90_T} C, p95={p95_T} C, p99={p99_T} C"
             )
             summary.append({
                 "label": label,
                 "heater_reference_C": cond.get("heater_reference_C", ""),
                 "valid_gradient_fraction": f"{valid_grad_frac:.3f}",
                 "valid_in_mirror_fraction": f"{valid_in_mirror:.3f}",
+                "p01_reconstructed_air_C": p01_T,
+                "p05_reconstructed_air_C": p05_T,
                 "median_reconstructed_air_C": median_T,
                 "p90_reconstructed_air_C": p90_T,
                 "p95_reconstructed_air_C": p95_T,
