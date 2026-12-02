@@ -1,49 +1,115 @@
-
 output_dir: output
+
 images:
-  #reference should be at same height as heated images
-  reference: ../../knife_cal_imag/day_2/DSC05217.jpg
-  #setting to 2.2 for jpg workaround
+  # Image format: "arw" (Sony RAW, linear 16-bit), "jpg" (uses jpg_gamma), "tiff", or "auto" (from extension)
+  format: arw
+  # Reference images (heater OFF, hot plate in place at 138.80 mm) — averaged together to reduce noise
+  reference:
+    - ../images/day_6/ARW/calibration/DSC05316.ARW
+    - ../images/day_6/ARW/calibration/DSC05317.ARW
+    - ../images/day_6/ARW/calibration/DSC05318.ARW
+  # Approximate linearization used only when format is "jpg"
   jpg_gamma: 2.2
-  # For ordinary JPEGs, set approx_gamma: 2.2 only as a rough workaround.
-  # Omit for genuinely linear images. RAW -> linear TIFF preferred.
 
   heated:
-    - {label: lighter, file: ../../knife_cal_imag/day_2/with flame/DSC05219.JPG, heater_reference_C: 40}
+    - label: hotplate_5319
+      file: ../images/day_6/ARW/heated/DSC05319.ARW
+      heater_reference_C: 56
+    - label: hotplate_5320
+      file: ../images/day_6/ARW/heated/DSC05320.ARW
+      heater_reference_C: 56
 
 calibration:
-  # Region of interest in ORIGINAL image pixels
+  # Region of interest tightly framing the Day 6 circular schlieren mirror (4024x6024 ARW pixels)
   roi:
-    x: 2543
-    y: 199
-    width: 2369
-    height: 2248
+    x: 900
+    y: 115
+    width: 3445
+    height: 3402
 
+  # Knife-edge height (mm) used for the reference & heated images
+  reference_blade_mm: 138.80
 
-  reference_blade_um: -15
-  minimum_intensity_span: 0.001
-  # Capture EVERY calibration image with heater OFF and same camera settings.
+  # Mask-aware Gaussian blur radius (px) applied to calibration frames before pixelwise slope fit
+  smooth_sigma_px: 15.0
+
+  # Mirror mask parameters: invalidate dark rectangular corners outside the circular schlieren beam
+  minimum_intensity_span: 0.002
+  mask_span_fraction: 0.35
+  mask_erosion_px: 20
+  min_abs_slope_per_mm: 0.0005
+
+  # Calibration images (heater OFF, no hot plate obstruction, same camera settings)
+  # Note: DSC05286.ARW is not present in day_6/ARW; 5316-5318 are used as the averaged reference above.
   frames:
-    - {blade_um: -865, file: ../../knife_cal_imag/day_2/DSC05214.jpg}
-    - {blade_um: -435, file: ../../knife_cal_imag/day_2/DSC05215.jpg}
-    - {blade_um: -155, file: ../../knife_cal_imag/day_2/DSC05216.jpg}
-    - {blade_um: -15, file: ../../knife_cal_imag/day_2/DSC05217.jpg}
-    - {blade_um: 865, file: ../../knife_cal_imag/day_2/DSC05218.jpg}
+    # 137.41 mm (5287-5288)
+    - {blade_mm: 137.41, file: ../images/day_6/ARW/calibration/DSC05287.ARW}
+    - {blade_mm: 137.41, file: ../images/day_6/ARW/calibration/DSC05288.ARW}
+    # 138.63 mm (5289-5291)
+    - {blade_mm: 138.63, file: ../images/day_6/ARW/calibration/DSC05289.ARW}
+    - {blade_mm: 138.63, file: ../images/day_6/ARW/calibration/DSC05290.ARW}
+    - {blade_mm: 138.63, file: ../images/day_6/ARW/calibration/DSC05291.ARW}
+    # 139.21 mm (5292-5294)
+    - {blade_mm: 139.21, file: ../images/day_6/ARW/calibration/DSC05292.ARW}
+    - {blade_mm: 139.21, file: ../images/day_6/ARW/calibration/DSC05293.ARW}
+    - {blade_mm: 139.21, file: ../images/day_6/ARW/calibration/DSC05294.ARW}
+    # 139.56 mm (5295-5297)
+    - {blade_mm: 139.56, file: ../images/day_6/ARW/calibration/DSC05295.ARW}
+    - {blade_mm: 139.56, file: ../images/day_6/ARW/calibration/DSC05296.ARW}
+    - {blade_mm: 139.56, file: ../images/day_6/ARW/calibration/DSC05297.ARW}
+    # 138.67 mm (5298-5300)
+    - {blade_mm: 138.67, file: ../images/day_6/ARW/calibration/DSC05298.ARW}
+    - {blade_mm: 138.67, file: ../images/day_6/ARW/calibration/DSC05299.ARW}
+    - {blade_mm: 138.67, file: ../images/day_6/ARW/calibration/DSC05300.ARW}
+    # 138.52 mm (5301-5303)
+    - {blade_mm: 138.52, file: ../images/day_6/ARW/calibration/DSC05301.ARW}
+    - {blade_mm: 138.52, file: ../images/day_6/ARW/calibration/DSC05302.ARW}
+    - {blade_mm: 138.52, file: ../images/day_6/ARW/calibration/DSC05303.ARW}
+    # 139.24 mm (5304-5306)
+    - {blade_mm: 139.24, file: ../images/day_6/ARW/calibration/DSC05304.ARW}
+    - {blade_mm: 139.24, file: ../images/day_6/ARW/calibration/DSC05305.ARW}
+    - {blade_mm: 139.24, file: ../images/day_6/ARW/calibration/DSC05306.ARW}
+    # 139.35 mm (5307-5309)
+    - {blade_mm: 139.35, file: ../images/day_6/ARW/calibration/DSC05307.ARW}
+    - {blade_mm: 139.35, file: ../images/day_6/ARW/calibration/DSC05308.ARW}
+    - {blade_mm: 139.35, file: ../images/day_6/ARW/calibration/DSC05309.ARW}
+    # 138.50 mm (5310-5312)
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05310.ARW}
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05311.ARW}
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05312.ARW}
+    # 138.50 mm (5313-5315)
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05313.ARW}
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05314.ARW}
+    - {blade_mm: 138.50, file: ../images/day_6/ARW/calibration/DSC05315.ARW}
+
 geometry:
-  # VERIFY THESE FOR YOUR OPTICAL SYSTEM! Do not use example values as fact.
-  f_eff_m: 0.46
-  optical_depth_m: 0.01
-  meters_per_pixel: 0.0002
-  # +1/-1 accounts for orientation of knife edge and mirrors.
-  # Determine sign with a known deflector OR an independently understood test.
-  angle_sign: 1
-  # Top rows assumed unaffected by heater, anchored at ambient n.
-  ref_top_rows: 4
-  smooth_sigma_px: 1.0
+  # Effective focal length of schlieren mirror/lens before knife edge (m)
+  f_eff_m: 0.47
+  # Effective depth of heated air along the optical beam axis (m)
+  optical_depth_m: 0.04
+  # Physical scale at the test section (m/px): 82.38 mm mirror / 3396.4 px on Day 6
+  meters_per_pixel: 2.4255039e-5
+  # +1/-1 accounts for knife-edge & image-inversion orientation
+  angle_sign: -1
+  # Higher ambient anchor row (~21 mm below the hot plate surface; rows >= anchor_row held at n_ambient)
+  ambient_anchor_row: 1100
+  ref_bottom_rows: 20
+  # Integration method: "poisson" (2D regularized) or "1d" (column-by-column)
+  integration_method: poisson
+  poisson_lambda: 1.0
+  poisson_downsample: 4
+  # Mask out opaque solid hot plate at the top of the reference image (linear ARW brightness < 0.026)
+  min_reference_intensity: 0.026
+  # Mask-aware Gaussian blur radius (px) applied during analysis before integration
+  smooth_sigma_px: 12.0
+  # Horizontal-only ambient baseline detrending measured below ambient_anchor_row (no y-extrapolation)
+  ambient_detrend_mode: horizontal
+  ambient_detrend_sigma_px: 250.0
+  ambient_baseline_rows_fraction: [0.55, 0.95]
 
 physics:
   pressure_pa: 101325
   ambient_temp_C: 22
   K_m3_per_kg: 0.000225
   R_air_j_per_kgK: 287.05
-  plausible_temp_C: [-20, 200]
+  plausible_temp_C: [-20, 600]
