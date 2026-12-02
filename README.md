@@ -32,6 +32,78 @@ schlieren_analysis/
 
 ---
 
+## Experimental Setup Procedures
+
+### 1. Equipment and Materials
+- Concave mirror(s), preferably front-surface, with known focal length
+- LED light source with a pinhole or slit (iPhone was used)
+- Laser (for alignment)
+- Knife edge (razor blade used)
+- Caliper or micrometer for displacement measurement
+- Camera with manual exposure, focus, and gain settings
+- Optical mounts and supporting structure
+- Heated metal plate or rod with adjustable heating power
+- Thermocouples or temperature sensors
+- Ruler or calibration target for determining `meters_per_pixel`
+
+### 2. Optical Setup and Alignment
+For a single-mirror schlieren system:
+- Position the light source and knife-edge/camera assembly near the mirror's center-of-curvature plane, approximately $2f$ from the mirror.
+- Use a small lateral offset between the source and camera paths.
+- Align the returning light to form a focused source image at the knife edge.
+- Ensure the camera can image the heated test region through the mirror.
+- Determine the effective angular sensitivity separately because the geometry differs from the two-mirror arrangement.
+
+### 3. Heater and Test-Region Setup
+- Mount a metal plate or rod securely in the optical test region so temperature gradients in the surrounding air are visible within the camera's field of view.
+- Attach thermocouples to the object to measure its actual temperature, and position additional temperature sensors in the surrounding air if available.
+- Use a controllable heater to establish several temperature conditions.
+- Keep the heater and its supports from obstructing unnecessary portions of the optical path.
+- Minimize drafts and air movement from ventilation or people walking nearby.
+- Measure or establish the optical depth, $D$ (`optical_depth_m`), through the heated region. Ideally, use a geometry where the refractive-index gradient is approximately uniform along the light path; if using open-air heating, note that the effective optical depth is not directly known.
+
+> **Important:** For quantitative reconstruction, a controlled test-region geometry is preferable to an unrestricted thermal plume.
+
+### 4. Knife-Edge Calibration
+Perform this procedure with the heater **OFF**:
+1. Position the horizontal knife edge so approximately 50% of the focused light is blocked, and define this position as $0\ \mu\text{m}$ (or record the micrometer reading as `reference_blade_mm`).
+2. Fix the camera position and settings (manual exposure, focus, ISO, white balance).
+3. Move the knife edge vertically using the micrometer translation stage and take calibration photographs at known positions, recording the exact knife-edge position and corresponding filename.
+4. Return the knife edge to the reference position.
+5. Enter the calibration photographs and micrometer positions into `src/config.yaml` and run `calibration.py` to generate brightness-versus-position curves.
+6. Verify that the response is sufficiently sensitive and approximately linear near the reference position.
+
+*Goal: Establish a relationship between pixel brightness and equivalent focal-plane displacement.*
+
+### 5. Optical Geometry Calibration
+- **Effective focal length (`f_eff_m`):**
+  - For an ideal two-mirror collimated-beam system, use the focal length of the second mirror as an initial estimate.
+  - For a single-mirror system, determine the relationship between known angular deflection and focal-plane displacement. Record the calibrated value in meters.
+- **Meters per pixel (`meters_per_pixel`):**
+  - Place a ruler or calibration target in the test-object plane (or use the known physical mirror diameter), take a photograph with the same camera settings and geometry, and compute:
+    $$\text{meters per pixel} = \frac{\text{known distance (m)}}{\text{number of pixels}}$$
+- **Optical depth ($D$, `optical_depth_m`):**
+  - Measure the physical depth of the heated test region along the direction of light propagation when its boundaries are controlled, and determine whether the light passes through the test region once or twice.
+  - If the thermal field varies along the line of sight, a single measured depth is insufficient for exact local temperature reconstruction.
+- **Deflection sign (`angle_sign`):**
+  - Introduce a known vertical optical deflection if possible, confirm whether upward deflection produces positive or negative brightness changes, and set `angle_sign` (`+1` or `-1`) accordingly.
+
+### 6. Reference Image Collection
+1. Turn the heater **OFF** and allow the surrounding air to reach ambient conditions.
+2. Return the knife edge to its calibrated reference position and keep camera exposure, focus, gain, and lighting fixed.
+3. Record the ambient air temperature and atmospheric pressure.
+4. Take several reference photographs and average them to reduce random camera noise (either offline as a single image or by listing all reference paths under `images.reference` in `src/config.yaml`).
+
+> **Important:** Do not move the knife edge after taking the reference image(s).
+
+### 7. Heated (or Cold) Image Collection
+1. Turn on the heater and set it to the first desired temperature, allowing the heater and surrounding thermal field to approach a steady condition.
+2. Record the actual heater temperature using a thermocouple.
+3. Capture several schlieren photographs at that temperature and record the temperature, image filenames, and relevant environmental conditions.
+4. Adjust to the next temperature setting and repeat for all desired conditions.
+
+---
+
 ## Conceptual & Mathematical Walkthrough
 
 ### 1. Image Loading & Linearization (`src/utils.py`)
