@@ -52,7 +52,7 @@ Before measuring heat, we sweep the knife edge across known micrometer heights $
    - Average the frames at the lowest blade position ($I_{\text{lo}}$) and highest blade position ($I_{\text{hi}}$).
    - Smooth the **signed** difference *before* taking the magnitude so zero-mean corner noise cancels out:
      $$S(x, y) = \left| G_{\sigma}\!\left(I_{\text{lo}} - I_{\text{hi}}\right) \right|$$
-   - Threshold at $\max(\text{min\_span},\; \text{mask\_span\_fraction} \cdot P_{98}(S))$, keep the largest connected component, fill interior holes, and erode by `mask_erosion_px` to discard the defocused mirror rim.
+   - Threshold at $\max(S_{\min},\; f_{\text{span}} \cdot P_{98}(S))$ (where $S_{\min}$ is `minimum_intensity_span` and $f_{\text{span}}$ is `mask_span_fraction`), keep the largest connected component, fill interior holes, and erode by `mask_erosion_px` to discard the defocused mirror rim.
 
 2. **Mask-Aware Gaussian Blur (`masked_gaussian_filter`):**  
    High-ISO camera noise causes noisy per-pixel slopes, which amplify error nonlinearly when computing $-\Delta I / m$. Because mirror illumination varies slowly across the beam, each calibration frame is smoothed with normalized convolution strictly inside the mirror mask:
@@ -80,8 +80,8 @@ For each test frame $I_{\text{test}}$ and heater-OFF reference $I_{\text{ref}}$ 
 3. **Light-Spot Shift & Deflection Angle:**  
    After mask-aware smoothing of $\Delta I = I_{\text{test}} - I_{\text{ref}} - b(x)$, a positive light-spot shift $+\Delta s_{\text{spot}}$ is optically equivalent to moving the knife edge by $-\Delta s_{\text{blade}}$:
    $$\Delta s_{\text{spot}} = 10^{-3}\,\frac{-\Delta I}{m(x, y)} \quad (\text{meters})$$
-   With the knife edge placed at the focal plane ($f_{\text{eff}}$) of the collimated parabolic-mirror schlieren beam, small-angle deflection gives:
-   $$\theta_y = \text{angle\_sign}\,\frac{\Delta s_{\text{spot}}}{f_{\text{eff}}}$$
+   With the knife edge placed at the focal plane ($f_{\text{eff}}$) of the collimated parabolic-mirror schlieren beam, small-angle deflection gives (with $\sigma_{\text{sign}} \in \{+1, -1\}$ set by `angle_sign`):
+   $$\theta_y = \sigma_{\text{sign}}\,\frac{\Delta s_{\text{spot}}}{f_{\text{eff}}}$$
    Integrating optical deflection through a test section of optical depth $L$ along the beam axis relates $\theta_y$ to the path-averaged vertical refractive-index gradient:
    $$\theta_y \approx \frac{L}{n_0}\frac{\partial n}{\partial y_{\text{up}}} \quad \Longrightarrow \quad \frac{\partial n}{\partial y_{\text{up}}} = \frac{n_0}{L}\,\theta_y$$
    - **Sign convention (`angle_sign: -1`):** Because the mirror/camera inverts the image vertically, the plate sits at the **top** of the image and ambient air sits below it. Moving **upward** in the image toward a hot plate, air gets hotter and $n$ **decreases** ($\partial n / \partial y_{\text{up}} < 0$). Since $m < 0$ and $\Delta I > 0$ in the hot boundary layer, $\Delta s_{\text{spot}} > 0$, so `angle_sign = -1` produces the physically correct $\partial n / \partial y_{\text{up}} < 0$ (and automatically flips to $\partial n / \partial y_{\text{up}} > 0$ for a cold plate).
@@ -104,7 +104,7 @@ Two integration methods are implemented in `src/analysis.py`:
 - **2D Regularized Poisson Integration (`integration_method: poisson` — `integrate_poisson_from_anchor`, default):**  
   Solves globally for $u(r, c) = n(r, c) - n_0$ on the 2D air mask above `ambient_anchor_row` by minimizing:
   $$J(u) = \sum_{\text{vert}} \left(u_{r,c} - u_{r+1,c} - h\,g_{r+1/2,c}\right)^2 + \lambda \sum_{\text{horiz}} \left(u_{r,c+1} - u_{r,c}\right)^2$$
-  subject to the Dirichlet boundary condition $u = 0$ ($n = n_0$) for $r \ge \text{ambient\_anchor\_row}$.
+  subject to the Dirichlet boundary condition $u = 0$ ($n = n_0$) for $r \ge r_{\text{anchor}}$ (`ambient_anchor_row`).
   - When $\lambda = 0$, this reduces identically to 1D column integration.
   - When $\lambda > 0$ (e.g., $\lambda \approx 1.0$), the horizontal smoothness term couples adjacent columns together, suppressing vertical random-walk stripes while preserving the 2D thermal boundary layer.
   - Solved via sparse direct elimination (`scipy.sparse.linalg.spsolve`) on a `poisson_downsample` (default `4×`, ~0.1 mm) grid and masked-interpolated back to full resolution.
@@ -133,7 +133,7 @@ pip install numpy scipy matplotlib opencv-python pyyaml tifffile rawpy
 ```
 
 ### 2. Configure `src/config.yaml`
-Key settings in [src/config.yaml](file:///Users/ethan/Documents/cs/schlieren_analysis/src/config.yaml):
+Key settings in [src/config.yaml](src/config.yaml):
 - `images.format`: `"arw"` (Sony RAW), `"jpg"`, `"tiff"`, or `"auto"` (from file extension).
 - `images.reference`: Single file path or a list of heater-OFF reference paths (averaged pixel-by-pixel).
 - `images.heated`: List of `{label, file, heater_reference_C}` test shots (supports both heated and cold plates).
